@@ -17,6 +17,8 @@ import {
 	type ProxyInfo,
 	type ProxyType,
 } from '#lib/domain/proxy.ts'
+import { isTip20Address } from '#lib/domain/tip20.ts'
+import { Tip20ContractInfo } from '#comps/Tip20ContractInfo.tsx'
 import { useCopy, useDownload } from '#lib/hooks.ts'
 import ChevronDownIcon from '~icons/lucide/chevron-down'
 import CopyIcon from '~icons/lucide/copy'
@@ -44,6 +46,7 @@ export function ContractTabContent(props: {
 	source?: ContractSource
 }) {
 	const { address, docsUrl, source } = props
+	const isTip20 = isTip20Address(address)
 
 	const { copy: copyAbi, notifying: copiedAbi } = useCopy({ timeout: 2_000 })
 
@@ -73,12 +76,15 @@ export function ContractTabContent(props: {
 
 	return (
 		<div className="flex flex-col h-full [&>*:last-child]:border-b-transparent">
+			{/* TIP-20 Info */}
+			{isTip20 && <Tip20ContractInfo address={address} />}
+
 			{/* Source Section */}
 			{source && <SourceSection {...source} />}
 
 			{/* ABI Section */}
 			<CollapsibleSection
-				first
+				first={!isTip20}
 				title={<span title="Contract ABI">ABI</span>}
 				expanded={abiExpanded}
 				onToggle={() => setAbiExpanded(!abiExpanded)}
@@ -120,8 +126,8 @@ export function ContractTabContent(props: {
 				<AbiViewer abi={abi} />
 			</CollapsibleSection>
 
-			{/* Bytecode Section */}
-			<BytecodeSection address={address} />
+			{/* Bytecode Section - hidden for TIP-20 */}
+			{!isTip20 && <BytecodeSection address={address} />}
 		</div>
 	)
 }
